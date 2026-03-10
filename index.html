@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level UP - Coding Platform</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+            --panel-bg: #ffffff;
+            --accent-purple: #8a70d6;
+            --code-bg: #f8f0ff;
+        }
+
+        body {
+            font-family: 'Courier New', Courier, monospace;
+            background: var(--bg-gradient);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: var(--panel-bg);
+            border-radius: 30px;
+            padding: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            width: 900px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Editor Section */
+        .editor-container {
+            background: var(--code-bg);
+            border: 2px solid #dcd0ff;
+            border-radius: 20px;
+            padding: 20px;
+            position: relative;
+        }
+
+        textarea {
+            width: 100%;
+            height: 300px;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 16px;
+            color: #4a4a4a;
+            resize: none;
+            line-height: 1.5;
+        }
+
+        /* Game Output Section */
+        .game-output {
+            background: #e3f2fd;
+            border: 2px solid #bbdefb;
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stage {
+            height: 200px;
+            position: relative;
+            background: #b3e5fc; /* Sky color */
+            border-bottom: 8px solid #8bc34a; /* Grass */
+        }
+
+        #hero {
+            width: 40px;
+            height: 40px;
+            background: #5c6bc0;
+            position: absolute;
+            bottom: 0;
+            left: 20px;
+            transition: all 0.5s ease;
+            border-radius: 5px;
+        }
+
+        .console {
+            background: white;
+            padding: 10px;
+            font-size: 14px;
+            height: 150px;
+            overflow-y: auto;
+            color: #2e7d32;
+        }
+
+        .btn-run {
+            background: var(--accent-purple);
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        .btn-run:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2 style="color: var(--accent-purple)">Level UP</h2>
+        <div>Coins: <span id="coin-count">120</span> | XP: <span id="xp-count">250</span></div>
+    </div>
+
+    <div class="main-content">
+        <div class="editor-container">
+            <div style="margin-bottom: 10px; color: #8a70d6;">&lt;/&gt; Code</div>
+            <textarea id="code-editor">hero.move("right", 150)
+hero.jump()
+hero.collect()</textarea>
+            <button class="btn-run" onclick="runCode()">Run ▶</button>
+        </div>
+
+        <div class="game-output">
+            <div style="padding: 10px; background: #90caf9;">Game Output</div>
+            <div class="stage">
+                <div id="hero"></div>
+                <div id="coin" style="position:absolute; left: 180px; bottom: 80px; font-size: 20px;">💰</div>
+            </div>
+            <div class="console" id="console-output">
+                > Ready to code...
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const hero = document.getElementById('hero');
+    const consoleOut = document.getElementById('console-output');
+    let xp = 250;
+
+    function log(msg) {
+        const div = document.createElement('div');
+        div.textContent = `> ${msg}`;
+        consoleOut.appendChild(div);
+        consoleOut.scrollTop = consoleOut.scrollHeight;
+    }
+
+    async function runCode() {
+        const lines = document.getElementById('code-editor').value.split('\n');
+        
+        for (let line of lines) {
+            line = line.trim();
+            
+            if (line.includes('hero.move("right",')) {
+                const dist = line.match(/\d+/)[0];
+                hero.style.left = `${parseInt(hero.style.left || 20) + parseInt(dist)}px`;
+                log(`Moving right ${dist}px...`);
+                await new Promise(r => setTimeout(r, 600));
+            } 
+            
+            if (line.includes('hero.jump()')) {
+                hero.style.bottom = "80px";
+                log("Jumping...");
+                await new Promise(r => setTimeout(r, 500));
+                hero.style.bottom = "0px";
+                await new Promise(r => setTimeout(r, 500));
+            }
+
+            if (line.includes('hero.collect()')) {
+                log("Collected +10 XP!");
+                xp += 10;
+                document.getElementById('xp-count').textContent = xp;
+                document.getElementById('coin').style.display = 'none';
+            }
+        }
+        log("Well Done! 🎉");
+    }
+</script>
+
+</body>
+</html>
