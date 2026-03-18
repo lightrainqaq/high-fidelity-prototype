@@ -1,195 +1,177 @@
-<!DOCTYPE html>
-<html lang="en">
+ <!DOCTYPE html>
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Level UP - Coding Platform</title>
+    <title>Level UP - 互动编程学习平台</title>
     <style>
         :root {
-            --bg-gradient: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
-            --panel-bg: #ffffff;
-            --accent-purple: #8a70d6;
-            --code-bg: #f8f0ff;
+            --primary-purple: #8a70d6;
+            --soft-pink: #fce4ec;
+            --accent-blue: #64b5f6;
+            --glass-bg: rgba(255, 255, 255, 0.85);
         }
 
-        body {
-            font-family: 'Courier New', Courier, monospace;
-            background: var(--bg-gradient);
-            display: flex;
-            justify-content: center;
-            align-items: center;
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
             height: 100vh;
-            margin: 0;
-        }
-
-        .container {
-            background: var(--panel-bg);
-            border-radius: 30px;
-            padding: 40px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
-            width: 900px;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .main-content {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        /* Editor Section */
-        .editor-container {
-            background: var(--code-bg);
-            border: 2px solid #dcd0ff;
-            border-radius: 20px;
-            padding: 20px;
-            position: relative;
-        }
-
-        textarea {
-            width: 100%;
-            height: 300px;
-            background: transparent;
-            border: none;
-            outline: none;
-            font-size: 16px;
-            color: #4a4a4a;
-            resize: none;
-            line-height: 1.5;
-        }
-
-        /* Game Output Section */
-        .game-output {
-            background: #e3f2fd;
-            border: 2px solid #bbdefb;
-            border-radius: 20px;
             overflow: hidden;
-            display: flex;
-            flex-direction: column;
         }
 
-        .stage {
-            height: 200px;
+        /* 页面切换逻辑 */
+        .page {
+            display: none;
+            height: 100vh;
+            width: 100vw;
+            animation: fadeIn 0.4s ease;
+        }
+        .page.active { display: flex; justify-content: center; align-items: center; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* 通用卡片容器 */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            padding: 40px;
             position: relative;
-            background: #b3e5fc; /* Sky color */
-            border-bottom: 8px solid #8bc34a; /* Grass */
+            border: 1px solid rgba(255,255,255,0.3);
         }
 
-        #hero {
-            width: 40px;
-            height: 40px;
-            background: #5c6bc0;
-            position: absolute;
-            bottom: 0;
-            left: 20px;
-            transition: all 0.5s ease;
-            border-radius: 5px;
+        /* --- HomePage 样式 --- */
+        .home-content { display: grid; grid-template-columns: 1fr 1fr; align-items: center; width: 1000px; }
+        .hero-text h1 { font-size: 3.5rem; color: var(--primary-purple); margin-bottom: 20px; }
+        .pixel-char { width: 300px; image-rendering: pixelated; }
+
+        /* --- Login/Signup 样式 --- */
+        .auth-form { width: 350px; }
+        .input-group { margin-bottom: 15px; }
+        .input-group input { 
+            width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #ddd; outline: none;
+        }
+        .btn-auth { 
+            width: 100%; padding: 12px; border-radius: 20px; border: none; 
+            background: var(--primary-purple); color: white; cursor: pointer; font-weight: bold;
         }
 
-        .console {
-            background: white;
-            padding: 10px;
-            font-size: 14px;
-            height: 150px;
-            overflow-y: auto;
-            color: #2e7d32;
+        /* --- See How It Works 样式 --- */
+        .demo-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 900px; }
+        .code-box { background: #fff; border-radius: 20px; padding: 20px; border: 2px solid #e1bee7; }
+        .game-output { background: #e3f2fd; border-radius: 20px; height: 300px; position: relative; overflow: hidden; }
+        
+        #hero-demo {
+            width: 40px; height: 40px; background: #5c6bc0; position: absolute; bottom: 50px; left: 20px;
+            transition: all 0.5s ease; border-radius: 4px;
         }
 
-        .btn-run {
-            background: var(--accent-purple);
-            color: white;
-            border: none;
-            padding: 10px 30px;
-            border-radius: 10px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: transform 0.2s;
+        .btn-nav {
+            padding: 10px 25px; border-radius: 20px; border: 2px solid var(--primary-purple);
+            background: transparent; color: var(--primary-purple); cursor: pointer; font-weight: bold;
         }
-
-        .btn-run:hover { transform: scale(1.05); }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <div class="header">
-        <h2 style="color: var(--accent-purple)">Level UP</h2>
-        <div>Coins: <span id="coin-count">120</span> | XP: <span id="xp-count">250</span></div>
-    </div>
-
-    <div class="main-content">
-        <div class="editor-container">
-            <div style="margin-bottom: 10px; color: #8a70d6;">&lt;/&gt; Code</div>
-            <textarea id="code-editor">hero.move("right", 150)
-hero.jump()
-hero.collect()</textarea>
-            <button class="btn-run" onclick="runCode()">Run ▶</button>
-        </div>
-
-        <div class="game-output">
-            <div style="padding: 10px; background: #90caf9;">Game Output</div>
-            <div class="stage">
-                <div id="hero"></div>
-                <div id="coin" style="position:absolute; left: 180px; bottom: 80px; font-size: 20px;">💰</div>
+    <div id="home" class="page active">
+        <div class="home-content">
+            <div class="hero-text">
+                <h2 style="color:var(--primary-purple)">Level UP</h2>
+                <h1>Make Progress In Minutes,<br>Not After Hours</h1>
+                <p>最有趣的编程练习平台，奖励你的每一步成长。</p>
+                <div style="margin-top: 30px; display:flex; gap:15px;">
+                    <button class="btn-auth" style="width:200px" onclick="showPage('signup')">Start This Code Game</button>
+                    <button class="btn-nav" onclick="showPage('demo')">See How It Works</button>
+                </div>
             </div>
-            <div class="console" id="console-output">
-                > Ready to code...
+            <div style="text-align: center;">
+                <div style="font-size: 150px;">🎮</div>
             </div>
         </div>
     </div>
-</div>
 
-<script>
-    const hero = document.getElementById('hero');
-    const consoleOut = document.getElementById('console-output');
-    let xp = 250;
+    <div id="signup" class="page">
+        <div class="glass-card" style="display: flex; gap: 40px; align-items: center;">
+            <div style="font-size: 100px;">👸</div>
+            <div class="auth-form">
+                <h3>Create Account</h3>
+                <div class="input-group"><input type="email" placeholder="Mail Id"></div>
+                <div class="input-group"><input type="text" placeholder="Username"></div>
+                <div class="input-group"><input type="password" placeholder="Password"></div>
+                <button class="btn-auth" onclick="showPage('login')">Register</button>
+                <p style="font-size: 12px; text-align: center;">Already have an account? <a href="#" onclick="showPage('login')">Log In</a></p>
+            </div>
+        </div>
+    </div>
 
-    function log(msg) {
-        const div = document.createElement('div');
-        div.textContent = `> ${msg}`;
-        consoleOut.appendChild(div);
-        consoleOut.scrollTop = consoleOut.scrollHeight;
-    }
+    <div id="login" class="page">
+        <div class="glass-card" style="display: flex; gap: 40px; align-items: center;">
+            <div style="font-size: 100px;">🦖</div>
+            <div class="auth-form">
+                <h3>Welcome Back!</h3>
+                <div class="input-group"><input type="email" placeholder="Mail Id"></div>
+                <div class="input-group"><input type="password" placeholder="Password"></div>
+                <button class="btn-auth" onclick="showPage('demo')">Login</button>
+                <p style="font-size: 12px; text-align: center;">New here? <a href="#" onclick="showPage('signup')">Sign Up</a></p>
+            </div>
+        </div>
+    </div>
 
-    async function runCode() {
-        const lines = document.getElementById('code-editor').value.split('\n');
-        
-        for (let line of lines) {
-            line = line.trim();
-            
-            if (line.includes('hero.move("right",')) {
-                const dist = line.match(/\d+/)[0];
-                hero.style.left = `${parseInt(hero.style.left || 20) + parseInt(dist)}px`;
-                log(`Moving right ${dist}px...`);
-                await new Promise(r => setTimeout(r, 600));
-            } 
-            
-            if (line.includes('hero.jump()')) {
-                hero.style.bottom = "80px";
-                log("Jumping...");
-                await new Promise(r => setTimeout(r, 500));
-                hero.style.bottom = "0px";
-                await new Promise(r => setTimeout(r, 500));
-            }
+    <div id="demo" class="page">
+        <div class="glass-card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:20px;">
+                <button class="btn-nav" onclick="showPage('home')">← Back</button>
+                <h2>See How It Works</h2>
+                <div style="display:flex; gap:10px;">
+                    <div class="btn-nav">Coins: 120</div>
+                    <div class="btn-nav">XP: 250</div>
+                </div>
+            </div>
+            <div class="demo-layout">
+                <div class="code-box">
+                    <pre style="color: #666; font-family: monospace;">
+1  hero.move("right", 3)
+2  hero.jump()
+3  if on_coin():
+4      hero.collect()
+5  print("Well Done!")
+                    </pre>
+                    <button class="btn-auth" onclick="runDemo()">Run ▶</button>
+                </div>
+                <div class="game-output">
+                    <div id="hero-demo"></div>
+                    <div style="position:absolute; right:100px; bottom:50px; font-size:24px;">💰</div>
+                </div>
+            </div>
+            <div style="text-align:center; margin-top:20px;">
+                <button class="btn-auth" style="width:200px; background:#6c5ce7;" onclick="alert('进入正式仪表盘！')">Next Step →</button>
+            </div>
+        </div>
+    </div>
 
-            if (line.includes('hero.collect()')) {
-                log("Collected +10 XP!");
-                xp += 10;
-                document.getElementById('xp-count').textContent = xp;
-                document.getElementById('coin').style.display = 'none';
-            }
+    <script>
+        // 简单的页面切换函数
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
         }
-        log("Well Done! 🎉");
-    }
-</script>
 
+        // 演示动画效果
+        async function runDemo() {
+            const hero = document.getElementById('hero-demo');
+            // 移动
+            hero.style.left = '150px';
+            await new Promise(r => setTimeout(r, 600));
+            // 跳跃
+            hero.style.bottom = '120px';
+            await new Promise(r => setTimeout(r, 400));
+            hero.style.bottom = '50px';
+            await new Promise(r => setTimeout(r, 400));
+            // 到达终点
+            hero.style.left = '250px';
+        }
+    </script>
 </body>
 </html>
